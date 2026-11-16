@@ -8,7 +8,6 @@ import {
   Rocket,
   GraduationCap,
   Sparkles,
-  Quote,
   CheckCircle2,
   ArrowRight
 } from 'lucide-vue-next'
@@ -69,13 +68,13 @@ const steps = [
 
 <template>
   <section id="process" class="py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto relative">
-    <!-- Grid matching the editorial reference layout: Education & Skills (Left) | Work Process (Center) | Quote Card (Right) -->
+    <!-- Grid: Education & Skills (Left - 5 Cols) | Work Process (Right - 7 Cols) -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
       
-      <!-- COLUMN 1: EDUCATION & SKILLS (4 Cols) -->
+      <!-- COLUMN 1: EDUCATION & SKILLS (5 Cols) -->
       <div
         v-tilt="{ max: 4, scale: 1.01 }"
-        class="lg:col-span-4 flex flex-col justify-between p-6 sm:p-7 rounded-2xl bg-[#0e244d]/80 border border-white/20 shadow-2xl relative overflow-hidden group will-change-transform backdrop-blur-xl"
+        class="lg:col-span-5 flex flex-col justify-between p-6 sm:p-7 rounded-2xl bg-[#0e244d]/80 border border-white/20 shadow-2xl relative overflow-hidden group will-change-transform backdrop-blur-xl"
       >
         <!-- Top subtle red accent glow -->
         <div class="absolute -top-16 -left-16 w-36 h-36 bg-crimson-600/10 rounded-full blur-3xl pointer-events-none"></div>
@@ -129,10 +128,10 @@ const steps = [
         </div>
       </div>
 
-      <!-- COLUMN 2: WORK PROCESS (5 Cols) -->
+      <!-- COLUMN 2: WORK PROCESS (7 Cols) -->
       <div
         v-tilt="{ max: 4, scale: 1.01 }"
-        class="lg:col-span-5 flex flex-col justify-between p-6 sm:p-7 rounded-2xl bg-[#0e244d]/80 border border-white/20 shadow-2xl relative overflow-hidden will-change-transform backdrop-blur-xl"
+        class="lg:col-span-7 flex flex-col justify-between p-6 sm:p-7 rounded-2xl bg-[#0e244d]/80 border border-white/20 shadow-2xl relative overflow-hidden will-change-transform backdrop-blur-xl"
       >
         <div>
           <!-- Section Title -->
@@ -169,28 +168,6 @@ const steps = [
               </div>
             </div>
           </div>
-        </div>
-      </div>
-
-      <!-- COLUMN 3: PHILOSOPHY QUOTE CARD (3 Cols - Sky Luxury Dark) -->
-      <div
-        v-tilt="{ max: 4, scale: 1.01 }"
-        class="lg:col-span-3 flex flex-col justify-between p-7 rounded-2xl bg-gradient-to-b from-[#13326b] via-[#0d234d] to-[#081736] border border-sky-400/30 shadow-2xl relative overflow-hidden group will-change-transform backdrop-blur-xl"
-      >
-        <!-- Crimson ambient highlights -->
-        <div class="absolute top-0 right-0 w-44 h-44 bg-crimson-600/20 rounded-full blur-3xl pointer-events-none"></div>
-        <div class="absolute bottom-0 left-0 w-32 h-32 bg-crimson-800/20 rounded-full blur-2xl pointer-events-none"></div>
-
-        <div>
-          <!-- Big Quote Icon -->
-          <div class="w-12 h-12 rounded-xl bg-crimson-600/20 border border-crimson-500/40 flex items-center justify-center text-crimson-500 mb-6">
-            <Quote class="w-6 h-6 rotate-180" />
-          </div>
-
-          <!-- Quote Text -->
-          <p class="text-base sm:text-lg text-neutral-100 font-sans leading-relaxed tracking-tight mb-8">
-            "Life is about choices; when you choose not to choose, that in itself is your choice."
-          </p>
         </div>
       </div>
 

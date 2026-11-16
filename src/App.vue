@@ -8,6 +8,7 @@ import CloudShader from './components/ui/CloudShader.vue'
 import AirplaneFlyby from './components/AirplaneFlyby.vue'
 import CustomCursor from './components/CustomCursor.vue'
 import HeroSection from './components/HeroSection.vue'
+import ScrollVelocity from './components/ui/ScrollVelocity.vue'
 import ProjectsSection from './components/ProjectsSection.vue'
 import WorkProcessSection from './components/WorkProcessSection.vue'
 import ExperienceSection from './components/ExperienceSection.vue'
@@ -53,6 +54,26 @@ onMounted(async () => {
     <!-- Main Single Page Content Flow -->
     <main class="relative z-10 space-y-16 sm:space-y-24">
       <HeroSection />
+
+      <!-- Kinetic Scroll Velocity Marquee Transition Banner -->
+      <section class="py-4 sm:py-6 overflow-hidden relative select-none">
+        <ScrollVelocity
+          :texts="[
+            'LIFE IS ABOUT CHOICES WHEN YOU CHOOSE NOT TO CHOOSE, THAT IN ITSELF IS YOUR CHOICE.',
+            'LIFE IS ABOUT CHOICES WHEN YOU CHOOSE NOT TO CHOOSE, THAT IN ITSELF IS YOUR CHOICE.'
+          ]"
+          :velocity="60"
+          :skew-with-velocity="12"
+          :scale-with-velocity="0.12"
+          :draggable="true"
+          :outline-alternate="true"
+          :fade-edges="true"
+          separator="✦"
+          :gap="32"
+          class-name="font-poster tracking-wider uppercase text-white/95"
+        />
+      </section>
+
       <ProjectsSection />
       <WorkProcessSection />
       <ExperienceSection />
