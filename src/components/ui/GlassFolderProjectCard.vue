@@ -1,19 +1,9 @@
 <script setup>
-import { ref, computed } from 'vue'
+import { ref } from 'vue'
 import {
-  ExternalLink,
-  Github,
   Maximize2,
   ArrowUpRight,
-  Sparkles,
-  ShieldCheck,
-  Activity,
-  Layers,
-  ChevronUp,
-  FolderOpen,
-  Code2,
   CheckCircle2,
-  Compass,
 } from 'lucide-vue-next'
 
 const props = defineProps({
@@ -32,12 +22,11 @@ const emit = defineEmits(['open-modal'])
 const rootRef = ref(null)
 const isOpen = ref(false)
 const isHovered = ref(false)
-const activeSheet = ref(null)
 
 // Geometry constants matching folder physics
 const W = 360
 const H = 280
-const HEADROOM = 84
+const HEADROOM = 100
 const FRONT_TOP = 76
 const FRONT_H = H - FRONT_TOP
 
@@ -55,50 +44,10 @@ const FRONT_PATH =
   (FRONT_H - 22) +
   "Z"
 
-// 4 distinct sheets per project folder
-const sheets = computed(() => {
-  const p = props.project
-  return [
-    {
-      id: 'specs',
-      type: 'action',
-      title: 'Full System Specs',
-      badge: 'DEEP DIVE',
-      actionText: 'View Details & Specs',
-    },
-    {
-      id: 'metrics',
-      type: 'metrics',
-      title: 'Performance & Metrics',
-      badge: 'METRICS',
-      items: p.metrics || [
-        { label: 'Status', value: 'Production' },
-        { label: 'Uptime', value: '99.9%' },
-      ],
-    },
-    {
-      id: 'arch',
-      type: 'arch',
-      title: 'Architecture & Security',
-      badge: 'ARCH // SEC',
-      framework: p.architectureDetails?.framework || 'Laravel MVC',
-      security: p.architectureDetails?.security || 'OWASP Top 10 Compliant',
-    },
-    {
-      id: 'preview',
-      type: 'preview',
-      title: p.title,
-      badge: 'LIVE SYSTEM',
-      url: p.mockupUrl ? p.mockupUrl.replace('https://', '') : p.id + '.internal',
-      tags: p.tags ? p.tags.slice(0, 3) : [],
-    },
-  ]
-})
-
 // Interactive pointer tracking for realistic 3D specular glare & tilt
 const handlePointerMove = (e) => {
   if (e.pointerType === 'touch') return
-  const el = rootRef.current
+  const el = rootRef.value
   if (!el) return
   const rect = el.getBoundingClientRect()
   const px = ((e.clientX - rect.left) / rect.width) * 2 - 1
@@ -109,7 +58,7 @@ const handlePointerMove = (e) => {
 }
 
 const handlePointerLeave = () => {
-  const el = rootRef.current
+  const el = rootRef.value
   if (!el) return
   el.style.setProperty('--gfc-px', '0')
   el.style.setProperty('--gfc-py', '0')
@@ -151,7 +100,7 @@ const triggerModal = (e) => {
     >
       <div class="gfc-tilt relative w-full h-[280px]">
         
-        <!-- Ambient Ground Drop Shadow under white folder -->
+        <!-- Ambient Ground Drop Shadow under folder -->
         <div class="gfc-shadow absolute left-4 right-4 -bottom-3 h-14 rounded-full bg-slate-900/25 blur-xl pointer-events-none transition-all duration-700"></div>
 
         <!-- 1. BACK PANEL: Solid Clean White/Light Folder Back with Header Tab -->
@@ -190,116 +139,119 @@ const triggerModal = (e) => {
           />
         </svg>
 
-        <!-- 2. MIDDLE LAYER: Interactive Dossier Sheets that Fan Out! -->
+        <!-- 2. MIDDLE LAYER: Realistic Lined Paper Note with Red Paperclip & Curves (Matching User Reference) -->
         <div class="gfc-sheets-container absolute inset-0 z-10 pointer-events-none">
           <div
-            v-for="(sheet, sIdx) in sheets"
-            :key="sheet.id"
-            class="gfc-sheet absolute left-6 top-16 w-[312px] h-[190px] rounded-2xl p-4 flex flex-col justify-between cursor-pointer pointer-events-auto border transition-all duration-500 shadow-lg"
-            :class="[
-              activeSheet === sIdx ? 'gfc-sheet--active ring-2 ring-crimson-500 shadow-2xl' : '',
-              sheet.type === 'action'
-                ? 'bg-gradient-to-br from-slate-900 via-[#182335] to-[#0f172a] border-slate-700 text-white'
-                : 'bg-white border-slate-200 text-slate-800',
-            ]"
+            class="gfc-sheet absolute left-5 top-3 w-[320px] h-[234px] rounded-[3px] p-3 flex flex-col justify-between cursor-pointer pointer-events-auto border transition-all duration-500 bg-[#fdfdfc] border-slate-300 text-stone-900 overflow-hidden"
+            @click="isOpen ? triggerModal($event) : toggleOpen()"
             :style="{
-              '--gfc-sheet-idx': sIdx,
-              '--gfc-sheet-total': sheets.length,
-              zIndex: sIdx + 1,
+              boxShadow: '0 1px 3px rgba(0,0,0,0.06), 0 8px 24px -4px rgba(15,23,42,0.12), 0 16px 32px -8px rgba(15,23,42,0.15)',
             }"
-            @mouseenter="activeSheet = sIdx"
-            @mouseleave="activeSheet = null"
-            @click="triggerModal"
           >
-            <!-- Sheet Top Header -->
-            <div class="flex items-center justify-between font-mono text-[10px] pb-1.5 border-b"
-              :class="sheet.type === 'action' ? 'border-slate-700 text-slate-400' : 'border-slate-100 text-slate-500'"
-            >
-              <span class="font-bold uppercase tracking-wider"
-                :class="sheet.type === 'action' ? 'text-amber-400' : sheet.type === 'metrics' ? 'text-emerald-600' : sheet.type === 'arch' ? 'text-sky-600' : 'text-crimson-600'"
-              >
-                {{ sheet.badge }}
-              </span>
-              <span>DOC 0{{ sIdx + 1 }}</span>
+            <!-- Lekukan Kertas 1: Stacked underlying loose paper tilted slightly for organic tactile depth -->
+            <div class="absolute inset-0 bg-[#f8f7f2] rounded-[3px] border border-slate-300/80 transform rotate-[1.5deg] translate-x-1 translate-y-1.5 -z-10 shadow-sm pointer-events-none"></div>
+
+            <!-- Lekukan Kertas 2: Lifted paper corner shadows (curled paper bottom corners) -->
+            <div class="absolute -bottom-2 right-1 w-28 h-5 bg-slate-900/18 blur-[3px] transform rotate-3 pointer-events-none -z-20"></div>
+            <div class="absolute -bottom-2 left-1 w-28 h-5 bg-slate-900/12 blur-[3px] transform -rotate-2 pointer-events-none -z-20"></div>
+
+            <!-- Lekukan Kertas 3: Soft paper wave & crease lighting sheen overlay across paper surface -->
+            <div class="absolute inset-0 pointer-events-none bg-gradient-to-tr from-slate-900/[0.03] via-transparent via-50% to-white/50"></div>
+            <div
+              class="absolute inset-0 pointer-events-none opacity-40"
+              style="background: linear-gradient(118deg, transparent 0%, rgba(255,255,255,0.85) 30%, rgba(0,0,0,0.05) 48%, rgba(255,255,255,0.9) 52%, transparent 72%);"
+            ></div>
+
+            <!-- Red Paperclip SVG on Top-Left (Exact match to User Reference Photo!) -->
+            <div class="absolute -top-3.5 left-5 w-6 h-13 pointer-events-none z-30 transform -rotate-[16deg] drop-shadow-[0_2px_4px_rgba(0,0,0,0.28)]">
+              <svg viewBox="0 0 28 56" fill="none" class="w-full h-full">
+                <!-- Red coated wire loop -->
+                <path
+                  d="M7 16V42C7 46.4 10.6 50 15 50C19.4 50 23 46.4 23 42V10C23 5.6 19.4 2 15 2C10.6 2 7 5.6 7 10V38C7 40.2 8.8 42 11 42C13.2 42 15 40.2 15 38V14"
+                  stroke="#dc2626"
+                  stroke-width="3.2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+                <!-- Specular wire highlight -->
+                <path
+                  d="M8.5 16V42C8.5 45.5 11.5 48.5 15 48.5C18.5 48.5 21.5 45.5 21.5 42V10C21.5 6.5 18.5 3.5 15 3.5C11.5 3.5 8.5 6.5 8.5 10V38"
+                  stroke="rgba(255,255,255,0.55)"
+                  stroke-width="0.9"
+                  stroke-linecap="round"
+                />
+              </svg>
             </div>
 
-            <!-- Sheet Specific Dynamic Content -->
-            <!-- 1. Action / Deep Dive Sheet -->
-            <div v-if="sheet.type === 'action'" class="space-y-1.5 py-1 text-left">
-              <p class="font-display font-bold text-sm text-white leading-tight">
-                {{ project.title }}
-              </p>
-              <p class="text-[11px] text-slate-300 line-clamp-2 leading-relaxed">
-                {{ project.shortDescription }}
-              </p>
-              <div class="pt-1 flex items-center justify-between text-[11px] font-mono text-amber-300 font-semibold">
-                <span>Click for Details & Specs</span>
-                <Maximize2 class="w-3.5 h-3.5" />
+            <!-- Garis-garis Kertas: Faint vertical red margin line on the left -->
+            <div class="absolute left-8 top-1.5 bottom-1.5 w-[1px] bg-red-400/35 pointer-events-none"></div>
+
+            <!-- Garis-garis Kertas: Ruled horizontal notebook stationery lines behind content -->
+            <div
+              class="absolute inset-x-0 top-14 bottom-9 pointer-events-none"
+              style="background-image: repeating-linear-gradient(to bottom, transparent, transparent 19px, rgba(203, 213, 225, 0.45) 20px);"
+            ></div>
+
+            <!-- Document Header -->
+            <div class="flex items-center justify-between pb-1 border-b border-slate-300/80 pl-8 pr-1 font-mono text-[9px] text-slate-500 relative z-10">
+              <div class="flex items-center gap-1.5 font-bold uppercase tracking-wider text-slate-600">
+                <span class="w-1.5 h-1.5 rounded-full bg-red-600"></span>
+                <span>MEMO // WORK ORDER</span>
               </div>
+              <span class="font-bold text-slate-700">REF: {{ project.docRef || ('DOC-#0' + (index + 1)) }}</span>
             </div>
 
-            <!-- 2. Metrics Sheet -->
-            <div v-else-if="sheet.type === 'metrics'" class="space-y-1.5 py-1 text-left">
-              <span class="text-[10px] font-mono font-bold uppercase text-slate-400 block">KEY PROJECT METRICS</span>
-              <div class="grid grid-cols-2 gap-2">
+            <!-- Company & Role Subheader -->
+            <div class="py-0.5 text-left pl-8 pr-1 relative z-10">
+              <div class="flex items-baseline justify-between gap-1">
+                <h4 class="font-serif font-bold text-xs sm:text-[13px] text-slate-900 tracking-tight truncate leading-tight">
+                  {{ project.company || project.title }}
+                </h4>
+                <span class="text-[8.5px] font-mono font-bold text-slate-600 bg-slate-100 px-1.5 py-0.2 rounded border border-slate-200 uppercase flex-shrink-0">
+                  {{ project.period || '2025 – Present' }}
+                </span>
+              </div>
+              <p class="font-mono text-[9px] text-slate-600">
+                Role: <span class="text-slate-900 font-semibold">{{ project.role || 'Full Stack Web Developer' }}</span>
+              </p>
+            </div>
+
+            <!-- Assigned Duties (Printed Clean Lined Checklist, NO ICON CLUTTER) -->
+            <div class="space-y-0.5 py-0.5 text-left pl-8 pr-1 relative z-10">
+              <div class="flex items-center justify-between font-mono text-[8px] text-slate-500 font-bold uppercase tracking-wider mb-0.5">
+                <span>ASSIGNED DELIVERABLES & RESPONSIBILITIES:</span>
+                <span class="text-slate-500 font-semibold">{{ (project.jobDuties || project.highlights || []).length }} TASKS</span>
+              </div>
+
+              <!-- Each line aligns precisely with ruled notebook lines -->
+              <div class="space-y-[3px]">
                 <div
-                  v-for="(m, mIdx) in sheet.items.slice(0, 2)"
-                  :key="mIdx"
-                  class="p-2 rounded-xl bg-slate-50 border border-slate-200"
+                  v-for="(duty, dIdx) in (project.jobDuties || project.highlights || []).slice(0, 4)"
+                  :key="dIdx"
+                  class="flex items-start gap-1.5 text-left h-[20px] overflow-hidden"
                 >
-                  <span class="text-[9px] font-mono text-slate-500 block truncate">{{ m.label }}</span>
-                  <span class="text-xs sm:text-sm font-bold text-slate-900 font-mono">{{ m.value }}</span>
+                  <span class="font-mono text-[9px] text-slate-400 font-bold select-none pt-0.5 flex-shrink-0">
+                    0{{ dIdx + 1 }}.
+                  </span>
+                  <p class="text-[9.5px] leading-tight text-slate-800 font-serif line-clamp-1">
+                    {{ duty }}
+                  </p>
                 </div>
               </div>
             </div>
 
-            <!-- 3. Architecture Sheet -->
-            <div v-else-if="sheet.type === 'arch'" class="space-y-1.5 py-1 text-left">
-              <div class="space-y-1 text-[11px] font-mono">
-                <div class="flex items-center gap-1.5 text-slate-700 font-semibold">
-                  <ShieldCheck class="w-3.5 h-3.5 text-emerald-600" />
-                  <span>{{ sheet.security }}</span>
-                </div>
-                <div class="flex items-center gap-1.5 text-slate-600">
-                  <Layers class="w-3.5 h-3.5 text-sky-600" />
-                  <span>{{ sheet.framework }}</span>
-                </div>
+            <!-- Bottom Bar: Verified Stamp & Call to action -->
+            <div class="pt-1 border-t border-slate-300/80 flex items-center justify-between font-mono text-[9px] pl-8 pr-1 relative z-10">
+              <!-- Official Rubber Stamp Look -->
+              <div class="inline-flex items-center gap-1 px-1.5 py-0.5 border border-red-700/60 text-red-800 font-bold text-[8px] tracking-wider uppercase bg-red-50/50 transform -rotate-1 select-none">
+                <span>★ VERIFIED IN PRODUCTION</span>
               </div>
-              <div class="flex flex-wrap gap-1 pt-1">
-                <span
-                  v-for="(t, tIdx) in project.tags.slice(0, 3)"
-                  :key="tIdx"
-                  class="px-2 py-0.5 rounded text-[9px] font-mono bg-slate-100 text-slate-700 border border-slate-200"
-                >
-                  {{ t }}
-                </span>
+
+              <div class="flex items-center gap-1 text-slate-700 hover:text-slate-950 font-bold underline underline-offset-2">
+                <span>Inspect Dossier →</span>
               </div>
             </div>
 
-            <!-- 4. Preview / Live URL Sheet -->
-            <div v-else class="space-y-1.5 py-1 text-left">
-              <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200 font-mono text-[10px] text-slate-600 truncate">
-                <span class="text-sky-600 font-bold">https://</span>
-                <span class="truncate text-slate-800">{{ sheet.url }}</span>
-              </div>
-              <div class="flex items-center justify-between text-[11px] font-mono text-slate-700">
-                <span class="flex items-center gap-1 font-semibold text-emerald-600">
-                  <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                  {{ project.systemStatus || 'Active' }}
-                </span>
-                <span class="text-sky-600 font-semibold flex items-center gap-1">
-                  Preview ↗
-                </span>
-              </div>
-            </div>
-
-            <!-- Sheet Bottom Bar -->
-            <div class="pt-1.5 border-t flex items-center justify-between text-[10px] font-mono"
-              :class="sheet.type === 'action' ? 'border-slate-800 text-slate-400' : 'border-slate-100 text-slate-400'"
-            >
-              <span>{{ project.id }}</span>
-              <span class="font-bold text-amber-500">#0{{ sIdx + 1 }}</span>
-            </div>
           </div>
         </div>
 
@@ -317,7 +269,6 @@ const triggerModal = (e) => {
         >
           <!-- 100% OPAQUE SOLID WHITE BACKGROUND -->
           <div class="absolute inset-0 bg-white"></div>
-          
           <!-- Subtle clean paper gradient sheen -->
           <div class="absolute inset-0 bg-gradient-to-b from-[#ffffff] via-[#ffffff] to-[#f8fafc] pointer-events-none"></div>
 
@@ -343,7 +294,7 @@ const triggerModal = (e) => {
               <div class="flex items-center gap-2">
                 <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
                 <span class="text-[10px] font-mono tracking-wider uppercase font-bold text-emerald-700">
-                  {{ project.systemStatus || '' }}
+                  {{ project.systemStatus || 'Production Active' }}
                 </span>
               </div>
             </div>
@@ -408,9 +359,7 @@ const triggerModal = (e) => {
   --gfc-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --gfc-spring: cubic-bezier(0.34, 1.36, 0.5, 1);
   --gfc-hinge: 0deg;
-  --gfc-lift: 28px;
-  --gfc-spread: 0px;
-  --gfc-fan: 0deg;
+  --gfc-lift: 24px;
   perspective: 1200px;
 }
 
@@ -427,12 +376,10 @@ const triggerModal = (e) => {
   transition: transform 0.7s var(--gfc-spring), box-shadow 0.6s var(--gfc-ease);
 }
 
-/* Hover State: Front pocket tilts open slightly, sheets peek out */
+/* Hover State: Front pocket tilts open slightly, sheet peeks out */
 .gfc-hovered {
   --gfc-hinge: -12deg;
-  --gfc-lift: -32px;
-  --gfc-spread: 12px;
-  --gfc-fan: 1.8deg;
+  --gfc-lift: -34px;
 }
 
 .gfc-hovered .gfc-shadow {
@@ -440,12 +387,10 @@ const triggerModal = (e) => {
   opacity: 0.8;
 }
 
-/* Open State: Front pocket swings forward, sheets rise high and fan out! */
+/* Open State: Front pocket swings forward, paper sheet rises high and fully reveals job deliverables! */
 .gfc-open {
   --gfc-hinge: -24deg;
-  --gfc-lift: -94px;
-  --gfc-spread: 38px;
-  --gfc-fan: 5.2deg;
+  --gfc-lift: -110px;
 }
 
 .gfc-open .gfc-front {
@@ -457,37 +402,22 @@ const triggerModal = (e) => {
   opacity: 0.9;
 }
 
-/* Fan Slot & Depth Mechanics for Sandwiched Sheets */
+/* Realistic Paper Document Sheet Physics */
 .gfc-sheet {
   transform-origin: 50% 100%;
-  /* Calculate slot position: index 0..3 spreads horizontally and fans radially */
-  --gfc-slot: calc((var(--gfc-sheet-idx) / (var(--gfc-sheet-total) - 1)) * 2 - 1);
-  --gfc-depth: calc(var(--gfc-sheet-total) - 1 - var(--gfc-sheet-idx));
-
-  transform:
-    translate(
-      calc(var(--gfc-slot) * var(--gfc-spread)),
-      calc(var(--gfc-lift) + var(--gfc-depth) * -14px)
-    )
-    rotate(calc(var(--gfc-slot) * var(--gfc-fan)));
-
+  transform: translate(0px, var(--gfc-lift));
   transition:
     transform 0.65s var(--gfc-spring),
     box-shadow 0.35s var(--gfc-ease);
 }
 
-/* Individual Sheet Hovering when open */
-.gfc-open .gfc-sheet:hover,
-.gfc-sheet--active {
-  transform:
-    translate(
-      calc(var(--gfc-slot) * var(--gfc-spread)),
-      calc(var(--gfc-lift) - 22px)
-    )
-    rotate(calc(var(--gfc-slot) * var(--gfc-fan) * 0.4))
-    scale(1.04) !important;
-  box-shadow: 0 20px 40px -10px rgba(15, 23, 42, 0.28) !important;
-  z-index: 25 !important;
+/* Sheet interaction when open or hovered */
+.gfc-sheet:hover {
+  box-shadow: 0 20px 40px -8px rgba(15, 23, 42, 0.22) !important;
+}
+
+.gfc-open .gfc-sheet:hover {
+  transform: translate(0px, calc(var(--gfc-lift) - 8px)) scale(1.02) !important;
 }
 
 @media (max-width: 380px) {
